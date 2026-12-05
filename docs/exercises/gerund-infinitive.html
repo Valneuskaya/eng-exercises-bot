@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gerund vs Infinitive</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', sans-serif; background: var(--tg-theme-bg-color, #f0f2f5); color: var(--tg-theme-text-color, #1a1a2e); line-height: 1.6; padding: 20px; }
+  .container { max-width: 800px; margin: 0 auto; }
+  h1 { text-align: center; font-size: 1.6rem; margin-bottom: 10px; color: var(--tg-theme-text-color, #1a1a2e); font-weight: 600; }
+  .subtitle { text-align: center; color: var(--tg-theme-hint-color, #666); margin-bottom: 30px; font-size: .95rem; font-weight: 500; }
+  .nav { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-bottom:30px; }
+  .nav button, .btn { border:0; border-radius:20px; padding:8px 20px; font:inherit; font-size:.9rem; font-weight:500; cursor:pointer; transition:all .2s; }
+  .nav button { background:var(--tg-theme-secondary-bg-color,#fff); color:var(--tg-theme-button-color,#6c63ff); border:2px solid var(--tg-theme-button-color,#6c63ff); }
+  .nav button.active { background:var(--tg-theme-button-color,#6c63ff); color:var(--tg-theme-button-text-color,#fff); }
+  .nav button .check { display:none; margin-left:4px; }
+  .nav button.done .check { display:inline; }
+
+  .panel { display:none; background:var(--tg-theme-secondary-bg-color,#fff); border-radius:16px; padding:30px; margin-bottom:18px; box-shadow:0 2px 12px rgba(0,0,0,.08); }
+  .panel.active { display:block; }
+  h2 { font-size:1.3rem; color:var(--tg-theme-button-color,#6c63ff); font-weight:600; margin-bottom:6px; }
+  .instructions { color:var(--tg-theme-hint-color,#666); font-weight:500; font-size:.9rem; margin-bottom:20px; }
+  .item { border:1px solid var(--tg-theme-hint-color,#bbb); border-radius:10px; padding:16px; margin:10px 0; color:var(--tg-theme-text-color,#222); font-weight:500; transition:border-color .3s; }
+  .options { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+  .option { border:2px solid var(--tg-theme-hint-color,#e0dcff); border-radius:8px; padding:10px 14px; background:var(--tg-theme-bg-color,#f8f7ff); color:var(--tg-theme-text-color,#1a1a2e); font:inherit; font-size:.9rem; font-weight:500; cursor:pointer; transition:all .2s; }
+  .option.selected { background:var(--tg-theme-button-color,#6c63ff); color:var(--tg-theme-button-text-color,#fff); border-color:var(--tg-theme-button-color,#6c63ff); }
+  .item.correct { background:rgba(76,175,80,.15); border-color:#4caf50; }
+  .item.incorrect { background:rgba(239,83,80,.15); border-color:#ef5350; }
+  .answer { display:none; color:var(--tg-theme-hint-color,#666); font-weight:500; font-size:.82rem; margin-top:6px; }
+  .answer.show { display:block; }
+  .gap-input, .tr-input { display:inline-block; min-width:125px; max-width:100%; border:0; border-bottom:2px solid var(--tg-theme-hint-color,#aaa); padding:3px 5px; background:transparent; color:var(--tg-theme-text-color,#222); font:inherit; font-size:1rem; font-weight:500; }
+  .tr-input { min-width:160px; }
+  input:focus { outline:none; border-bottom-color:var(--tg-theme-button-color,#527da3); }
+  .correct-input { background:rgba(76,175,80,.15); border-radius:5px; }
+  .incorrect-input { background:rgba(239,83,80,.15); border-radius:5px; }
+  .tr-ru { color:var(--tg-theme-text-color,#222); font-weight:600; }
+  .controls { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:10px 0 20px; padding:12px 16px; background:var(--tg-theme-bg-color,#f8f7ff); border-radius:10px; }
+  .score { color:var(--tg-theme-button-color,#6c63ff); font-weight:600; }
+  .btn { background:var(--tg-theme-button-color,#6c63ff); color:var(--tg-theme-button-text-color,#fff); font-size:.85rem; }
+  .btn:hover { opacity:.85; }
+  .btn-reset { background:var(--tg-theme-bg-color,#e8e6ff); color:var(--tg-theme-button-color,#6c63ff); border:0; }
+  .results { display:none; padding:18px; border-radius:12px; background:var(--tg-theme-secondary-bg-color,#fff); text-align:center; }
+  .results.show { display:block; }
+  .results h2 { margin-bottom:8px; }
+  .results p { color:var(--tg-theme-text-color,#222); font-weight:500; margin:6px 0; }
+  .results-bar { display:none; position:fixed; bottom:0; left:0; right:0; padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px)); background:var(--tg-theme-secondary-bg-color,#fff); box-shadow:0 -2px 14px rgba(0,0,0,.18); z-index:5; }
+  .results-bar.show { display:block; }
+  .results-bar .btn { width:100%; max-width:800px; display:block; margin:auto; padding:14px 32px; font-size:1rem; }
+  body.has-bar { padding-bottom:96px; }
+  @media(max-width:600px) { body{padding:12px}.panel{padding:20px 16px}.nav button{padding:8px 14px;font-size:.82rem}.item{padding:12px}.option{font-size:.85rem}.controls{align-items:flex-start;flex-wrap:wrap}.gap-input,.tr-input{max-width:100%} }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Gerund vs Infinitive</h1>
+  <p class="subtitle">Revision for Sasha · 3 exercises</p>
+  <nav class="nav">
+    <button class="nav-btn active" onclick="showPanel(0)">1. Choose <span class="check">✓</span></button>
+    <button class="nav-btn" onclick="showPanel(1)">2. Complete <span class="check">✓</span></button>
+    <button class="nav-btn" onclick="showPanel(2)">3. Translate <span class="check">✓</span></button>
+  </nav>
+  <section class="panel active" id="panel0">
+    <h2>Exercise 1 — Choose the correct form</h2>
+    <p class="instructions">Choose the correct verb form in each sentence.</p>
+    <div class="controls"><span class="score" id="score0">Score: — / 8</span><div><button class="btn btn-reset" onclick="resetSection(0)">Reset</button> <button class="btn" onclick="checkSection(0)">Check</button></div></div>
+    <div id="items0"></div>
+  </section>
+  <section class="panel" id="panel1">
+    <h2>Exercise 2 — Complete the sentences</h2>
+    <p class="instructions">Complete each sentence with the correct form of the verb in brackets.</p>
+    <div class="controls"><span class="score" id="score1">Score: — / 8</span><div><button class="btn btn-reset" onclick="resetSection(1)">Reset</button> <button class="btn" onclick="checkSection(1)">Check</button></div></div>
+    <div id="items1"></div>
+  </section>
+  <section class="panel" id="panel2">
+    <h2>Exercise 3 — Partial translation</h2>
+    <p class="instructions">Translate only the Russian verb pattern into English.</p>
+    <div class="controls"><span class="score" id="score2">Score: — / 8</span><div><button class="btn btn-reset" onclick="resetSection(2)">Reset</button> <button class="btn" onclick="checkSection(2)">Check</button></div></div>
+    <div id="items2"></div>
+  </section>
+  <section class="results" id="results">
+    <h2>Results</h2><p id="result-lines"></p><p id="total"></p>
+    <button class="btn" onclick="fullReset()">Try again</button>
+  </section>
+</div>
+<div class="results-bar" id="results-bar"><button class="btn" onclick="showResults()">See Results</button></div>
+<script>
+const tg=window.Telegram?.WebApp;
+if(tg){tg.ready();tg.expand();if(tg.BackButton){tg.BackButton.show();tg.BackButton.onClick(()=>{window.location.href='../';});}}
+const data=[
+  [
+    {text:'I avoid ___ to unknown places alone.', options:['traveling','to travel'], answer:'traveling'},
+    {text:'He decided ___ a different route home.', options:['taking','to take'], answer:'to take'},
+    {text:'We really enjoy ___ together at the weekend.', options:['cooking','to cook'], answer:'cooking'},
+    {text:'She managed ___ the report before the meeting.', options:['finishing','to finish'], answer:'to finish'},
+    {text:'They suggested ___ outside the station.', options:['meeting','to meet'], answer:'meeting'},
+    {text:'I hope ___ from you soon.', options:['hearing','to hear'], answer:'to hear'},
+    {text:'Max promised ___ me move the bookcase.', options:['helping','to help'], answer:'to help'},
+    {text:'Have you considered ___ for that position?', options:['applying','to apply'], answer:'applying'}
+  ],
+  [
+    {before:'Remember ', after:' the application before Friday.', verb:'send', answer:['to send']},
+    {before:'We stopped ', after:' some water on our way to the station.', verb:'buy', answer:['to buy']},
+    {before:'Try ', after:' the box from the other side; it may be easier.', verb:'lift', answer:['lifting']},
+    {before:'We regret ', after:' you that your booking has been cancelled.', verb:'inform', answer:['to inform']},
+    {before:'Taking the later train will mean ', after:' after midnight.', verb:'arrive', answer:['arriving']},
+    {before:'I meant ', after:' you yesterday, but I got distracted.', verb:'call', answer:['to call']},
+    {before:'I heard someone ', after:' the front door and walk into the hall.', verb:'open', answer:['open']},
+    {before:'The passengers were made ', after:' outside while the crew checked the plane.', verb:'wait', answer:['to wait']}
+  ],
+  [
+    {before:'I ', ru:'предпочитаю работать', after:' from home to working in a busy office.', answers:['prefer working','prefer to work']},
+    {before:'I ', ru:'предпочла бы обсудить', after:' the details tomorrow rather than make a decision now.', answers:['would prefer to discuss']},
+    {before:'I ', ru:'лучше бы поехала', after:' by train than drive in this weather.', answers:["would rather go","'d rather go"]},
+    {before:'I’d rather ', ru:'ты поговорила', after:' to me before inviting anyone over.', answers:['you talked',"you would talk"]},
+    {before:'You ', ru:'лучше проверяй', after:' the address before you leave.', answers:["had better check","'d better check"]},
+    {before:'She left early ', ru:'чтобы не пропустить', after:' her appointment.', answers:['in order not to miss','so as not to miss','not to miss','in order to not miss','so as to not miss']},
+    {before:'He ', ru:'согласился помочь', after:' us organise the event.', answers:['agreed to help']},
+    {before:'I’m interested ', ru:'в изучении', after:' how people learn new languages.', answers:['in learning']}
+  ]
+];
+const selected=data[0].map(()=>null); const state=[false,false,false]; const scores=[null,null,null];
+function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function build(){
+ data[0].forEach((q,i)=>{const el=document.createElement('div');el.className='item';el.id=`q0-${i}`;el.innerHTML=`${i+1}. ${esc(q.text)}<div class="options">${q.options.map((o,j)=>`<button class="option" onclick="choose(${i},${j})">${esc(o)}</button>`).join('')}</div><div class="answer" id="a0-${i}"></div>`;document.getElementById('items0').appendChild(el);});
+ data[1].forEach((q,i)=>{const el=document.createElement('div');el.className='item';el.id=`q1-${i}`;el.innerHTML=`${i+1}. ${esc(q.before)}<input class="gap-input" id="in1-${i}" autocomplete="off" aria-label="Verb form"> (${esc(q.verb)}) ${esc(q.after)}<div class="answer" id="a1-${i}"></div>`;document.getElementById('items1').appendChild(el);});
+ data[2].forEach((q,i)=>{const el=document.createElement('div');el.className='item';el.id=`q2-${i}`;el.innerHTML=`${i+1}. ${esc(q.before)}<span class="tr-ru">(${esc(q.ru)})</span><input class="tr-input" id="in2-${i}" autocomplete="off" aria-label="English verb pattern">${esc(q.after)}<div class="answer" id="a2-${i}"></div>`;document.getElementById('items2').appendChild(el);});
+}
+function choose(i,j){if(state[0])return;selected[i]=j;document.querySelectorAll(`#q0-${i} .option`).forEach((b,k)=>b.classList.toggle('selected',k===j));}
+function norm(s){return s.toLowerCase().trim().replace(/[’‘]/g,"'").replace(/\s+/g,' ').replace(/[.!?]+$/,'');}
+function checkSection(n){if(state[n])return;let score=0;data[n].forEach((q,i)=>{let ok=false, correct='';if(n===0){ok=selected[i]!==null&&q.options[selected[i]]===q.answer;correct=q.answer;}else if(n===1){const v=norm(document.getElementById(`in1-${i}`).value);ok=q.answer.map(norm).includes(v);correct=q.answer[0];}else{const v=norm(document.getElementById(`in2-${i}`).value);ok=q.answers.map(norm).includes(v);correct=q.answers[0];}
+ const el=document.getElementById(`q${n}-${i}`);el.classList.add(ok?'correct':'incorrect');if(ok)score++;const ans=document.getElementById(`a${n}-${i}`);ans.textContent=ok?'Correct':`Answer: ${correct}`;ans.classList.add('show');if(n===0)document.querySelectorAll(`#q0-${i} .option`).forEach(b=>b.disabled=true);else {const input=document.getElementById(`in${n}-${i}`);input.disabled=true;input.classList.add(ok?'correct-input':'incorrect-input');}
+ });scores[n]=score;state[n]=true;document.getElementById(`score${n}`).textContent=`Score: ${score} / ${data[n].length}`;document.querySelectorAll('.nav button')[n].classList.add('done');if(state.every(Boolean))document.getElementById('results-bar').classList.add('show');document.body.classList.toggle('has-bar',state.every(Boolean));}
+function showPanel(n){document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));document.getElementById(`panel${n}`).classList.add('active');document.getElementById('results').classList.remove('show');document.querySelectorAll('.nav button').forEach((b,i)=>b.classList.toggle('active',i===n));window.scrollTo(0,0);}
+function showResults(){if(!state.every(Boolean))return;document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));document.getElementById('results').classList.add('show');document.getElementById('results-bar').classList.remove('show');document.getElementById('result-lines').innerHTML=`Exercise 1: ${scores[0]}/8<br>Exercise 2: ${scores[1]}/8<br>Exercise 3: ${scores[2]}/8`;const total=scores.reduce((a,b)=>a+b,0);document.getElementById('total').textContent=`Total: ${total} / 24`;if(tg)tg.sendData(JSON.stringify({exercise:'sasha-gerund-infinitive',scores,total,maxScore:24}));window.scrollTo(0,0);}
+function resetSection(n){state[n]=false;scores[n]=null;document.getElementById(`score${n}`).textContent=`Score: — / ${data[n].length}`;document.querySelectorAll(`#panel${n} .item`).forEach(el=>{el.classList.remove('correct','incorrect');const a=el.querySelector('.answer');a.classList.remove('show');a.textContent='';if(n===0){el.querySelectorAll('.option').forEach(b=>{b.disabled=false;b.classList.remove('selected');});selected.fill(null);}else{const input=el.querySelector('input');input.disabled=false;input.value='';input.classList.remove('correct-input','incorrect-input');}});document.querySelectorAll('.nav button')[n].classList.remove('done');document.getElementById('results').classList.remove('show');document.getElementById('results-bar').classList.remove('show');document.body.classList.remove('has-bar');}
+function fullReset(){for(let n=0;n<3;n++)resetSection(n);showPanel(0);window.scrollTo(0,0);}
+build();
+</script>
+</body>
+</html>
